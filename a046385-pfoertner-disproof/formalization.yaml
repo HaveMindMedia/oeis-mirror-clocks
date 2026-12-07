@@ -1,0 +1,119 @@
+version: "v0.5"
+
+project:
+  name: "A counterexample to Pfoertner's conjecture on OEIS A046385"
+  description: >-
+    OEIS A046385 gives the smallest palindrome with exactly n palindromic prime factors (counted with
+    multiplicity), and no other prime factors. The entry lists a(0) to a(13) and carries the comment
+    "There are 3 more known terms: a(15)=405504, a(16)=40955904, a(20)=677707776. Any other terms
+    would have at least 18 decimal digits. Conjecture: The sequence is finite and has no other terms
+    than those shown here. - Hugo Pfoertner, Aug 13 2019". This formalization proves the conjecture
+    false. 2703804314134083072 = 2^9 * 3 * 11^2 * 1884881 * 7718177 is a palindrome with exactly 14
+    prime factors, all palindromes, and 4648913231323198464 = 2^10 * 3^4 * 11 * 757 * 919 * 7324237
+    is a palindrome with exactly 18 prime factors, all palindromes. Compared: (1)
+    pfoertner_A046385_false: not every n with such a palindrome lies in {0, ..., 13, 15, 16, 20}.
+    (2) a046385_eighteen: the n = 18 instance.
+  authors:
+    - "Turaq Rayn-McLean"
+  responsible_maintainers:
+    - "Turaq Rayn-McLean"
+  license: "MIT"
+
+sources:
+  - title: "A counterexample to Pfoertner's conjecture on OEIS A046385"
+    authors:
+      - "Turaq Rayn-McLean"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      The palindromes 2703804314134083072 (n = 14) and 4648913231323198464 (n = 18), first presented
+      in this formalization to the author's knowledge. Found by a palindrome search that builds every palindrome of up to 20
+      digits by mirroring its half, then factors each one; the search and the Lean proof were written with Claude under the author's direction. The
+      search finds them as the smallest such palindromes for n = 14 and n = 18; that minimality is
+      a computer search result and is not part of the Lean statements.
+    author_endorsement: "participated"
+  - title: "A046385: Smallest palindrome with exactly n palindromic prime factors (counted with multiplicity), and no other prime factors"
+    authors:
+      - "Patrick De Geest"
+    id: "https://oeis.org/A046385"
+    type: "database"
+    relationship: "background"
+    note: >-
+      The On-Line Encyclopedia of Integer Sequences. Source of the sequence and of the conjecture
+      "The sequence is finite and has no other terms than those shown here" (comment by Hugo
+      Pfoertner, Aug 13 2019). Fetched Nov 30 2026; data a(0) to a(13).
+
+related_formalizations: []
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11A63", "11A51", "11Y05"]
+
+status:
+  scope: >-
+    The two compared theorems in Challenge.lean (with the definitions IsPal and IsPalPrimeProduct
+    stated in full there) are proved in Solution.lean, which imports Mathlib only, with no sorry and
+    no native_decide.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "A046385.pfoertner_A046385_false"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "A046385.a046385_eighteen"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: "The author chose the problem and directed the work, including the mirror-half palindrome search."
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI-assisted: the Lean proof was written with Claude under the author's direction, checked by
+        lake build and leanprover/comparator (Lean kernel and nanoda).
+  notes: >-
+    AI-assisted with Claude plus manual work by the author. Exact model versions, cost and wall time
+    were not recorded.
+
+fidelity:
+  divergences: >-
+    IsPal n is (Nat.digits 10 n).reverse = Nat.digits 10 n. IsPalPrimeProduct n P is IsPal P, the
+    length of Nat.primeFactorsList P (prime factors with multiplicity) equal to n, and IsPal p for
+    every p in that list; "no other prime factors" is the last clause. The conjecture "no other
+    terms than those shown" is read as: every n with such a palindrome is in {0, ..., 13, 15, 16, 20}
+    (the indices of the listed terms). Only existence is proved, not that the witnesses are the
+    smallest, which is what disproves the conjecture. Only the standard axioms propext,
+    Classical.choice and Quot.sound are used.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Machine-checked with leanprover/comparator (statement equality, permitted axioms, Lean kernel and
+    nanoda replay). No independent human review before submission. Checked before submission (Nov 30 2026): neither number returns a result in an OEIS search, the A046385
+    entry still states the conjecture, and neither sequence appears in the Palomar registry. No wider literature search.
+
+alignment:
+  statements:
+    - source: "Conjecture of Hugo Pfoertner on A046385 (Aug 13 2019), negated"
+      lean: "A046385.pfoertner_A046385_false"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Plain language: It is not the case that every n for which some palindrome has exactly n
+        prime factors (with multiplicity), all palindromes, lies in {0, ..., 13, 15, 16, 20}.
+    - source: "A second new index, n = 18"
+      lean: "A046385.a046385_eighteen"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Plain language: 4648913231323198464 = 2^10 * 3^4 * 11 * 757 * 919 * 7324237 is a palindrome
+        and all 18 of its prime factors are palindromes.
