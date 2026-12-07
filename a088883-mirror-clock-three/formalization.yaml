@@ -1,0 +1,134 @@
+version: "v0.5"
+
+project:
+  name: "The mirror clock of 3 settles the conjectures on OEIS A088883 and A088884"
+  description: >-
+    OEIS A088883 lists the primes p for which concat(p, reverse(p)) + 2 is prime, A088884 those for
+    which concat(p, reverse(p)) - 2 is prime (both by Chuck Seggelin, Oct 21 2003). A088883 carries
+    "Conjecture: All these primes are of the form 6*k + 1." and A088884 carries "Conjecture: except for
+    3, all these primes are of the form 6*k - 1." (both Davide Rotondo, Apr 29 2025). Both entries say
+    "It appears that if concat(p,reverse(p))+2 is prime, then concat(p,reverse(p))-2 is not and vice
+    versa. This was tested for the first 60000 primes." This formalization proves all three for every
+    prime p. Compared: (1) a088883_conjecture, (2) a088884_conjecture, (3) never_both.
+  authors:
+    - "Turaq Rayn-McLean"
+  responsible_maintainers:
+    - "Turaq Rayn-McLean"
+  license: "MIT"
+
+sources:
+  - title: "The mirror clock of 3 on concat(p, reverse(p)) plus and minus 2"
+    authors:
+      - "Turaq Rayn-McLean"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Method and clocks: Turaq Rayn-McLean. On the clock of 3 a number and its mirror show the same
+      hour, so N = concat(p, reverse(p)) shows hour 2p; the +2 and -2 offsets sit in opposite hours and
+      one of them always lands on hour 0.
+    author_endorsement: "participated"
+  - title: "A088883: Primes which when concatenated with their reverse and incremented by 2 yield a new prime"
+    authors:
+      - "Chuck Seggelin"
+    id: "https://oeis.org/A088883"
+    type: "database"
+    relationship: "background"
+    note: >-
+      The On-Line Encyclopedia of Integer Sequences. Source of the sequence, of the conjecture
+      "All these primes are of the form 6*k + 1." (Davide Rotondo, Apr 29 2025) and of the never-both
+      observation.
+  - title: "A088884: Primes which when concatenated with their reverse and decremented by 2 yield a new prime"
+    authors:
+      - "Chuck Seggelin"
+    id: "https://oeis.org/A088884"
+    type: "database"
+    relationship: "background"
+    note: >-
+      The On-Line Encyclopedia of Integer Sequences. Source of the sequence, of the conjecture
+      "except for 3, all these primes are of the form 6*k - 1." (Davide Rotondo, Apr 29 2025) and of
+      the never-both observation.
+
+related_formalizations: []
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11A41", "11A63"]
+
+status:
+  scope: >-
+    The three compared theorems in Challenge.lean (with rev and concatRev defined in full there) are
+    proved in Solution.lean, which imports Mathlib only, with no sorry and no native_decide.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "A088883.a088883_conjecture"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "A088883.a088884_conjecture"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "A088883.never_both"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: "The author chose the problem and supplied the method and the clocks."
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI-assisted: the Lean proof was written with Claude under the author's direction, checked by
+        lake build and leanprover/comparator (Lean kernel and nanoda).
+  notes: >-
+    AI-assisted with Claude plus manual work by the author. Exact model versions, cost and wall time
+    were not recorded.
+
+fidelity:
+  divergences: >-
+    reverse(p) is Nat.ofDigits 10 (Nat.digits 10 p).reverse and concat(p, reverse(p)) is
+    p * 10^L + reverse(p) with L the number of decimal digits of p, which is the digit string of p
+    followed by its reverse. The definitions reproduce the OEIS data of both entries exactly (checked by
+    #eval over p <= 7537 and p <= 3761). "These primes" are the sequence terms p, so the 6k + 1 and
+    6k - 1 forms are stated as p % 6 = 1 and p % 6 = 5. For A088884, concat(p, reverse(p)) >= 22, so
+    the natural-number subtraction - 2 is exact. "A new prime" adds nothing: the conclusions follow from
+    primality of N + 2 or N - 2 alone. Only the standard axioms are used.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Machine-checked locally with leanprover/comparator (statement equality, permitted axioms, Lean
+    kernel and nanoda replay); on macOS the landrun sandbox was replaced by a pass-through. No
+    independent human review.
+
+alignment:
+  statements:
+    - source: "Conjecture of Davide Rotondo on A088883 (Apr 29 2025)"
+      lean: "A088883.a088883_conjecture"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Plain language: if p is prime and concat(p, reverse(p)) + 2 is prime, then p = 6k + 1.
+    - source: "Conjecture of Davide Rotondo on A088884 (Apr 29 2025)"
+      lean: "A088883.a088884_conjecture"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Plain language: if p is prime, p is not 3, and concat(p, reverse(p)) - 2 is prime, then
+        p = 6k - 1.
+    - source: "Observation in A088883 and A088884 (tested for the first 60000 primes)"
+      lean: "A088883.never_both"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Plain language: for a prime p, concat(p, reverse(p)) + 2 and concat(p, reverse(p)) - 2 are
+        never both prime.
