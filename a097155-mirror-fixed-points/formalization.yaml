@@ -1,0 +1,105 @@
+version: "v0.5"
+
+project:
+  name: "The fixed points of OEIS A097155 are 0 and 89"
+  description: >-
+    OEIS A097155 (Jason Earls, 2004) is built from f(x) = reverse(x) - maxdigit(x) in base 10. The
+    entry says "It is conjectured that 0 and 89 are the only fixed points of f." This formalization
+    proves it. The proof reads the mirror of x (its digits the other way round) on mirror clocks:
+    on clock 9 the mirror reads the same as x, which forces maxdigit 9, and the two ends of the
+    digit list (clock 10 on the bottom digits plus the size of the middle) leave only two-digit
+    x with top digit one less than bottom digit, of which only 89 has largest digit 9.
+  authors:
+    - "Turaq Rayn-McLean"
+  responsible_maintainers:
+    - "Turaq Rayn-McLean"
+  license: "MIT"
+
+sources:
+  - title: "The fixed points of OEIS A097155, settled with mirror clocks"
+    authors:
+      - "Turaq Rayn-McLean"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Method and mirror clocks by Turaq Rayn-McLean; the Lean proof was written with Claude.
+    author_endorsement: "participated"
+  - title: "A097155"
+    authors:
+      - "Jason Earls"
+    id: "https://oeis.org/A097155"
+    type: "database"
+    relationship: "background"
+    note: >-
+      The On-Line Encyclopedia of Integer Sequences. Source of f(x) = reverse(x) - maxdigit(x) and of
+      the statement "It is conjectured that 0 and 89 are the only fixed points of f."
+
+related_formalizations: []
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11A63"]
+
+status:
+  scope: >-
+    The two compared theorems in Challenge.lean (with reverse, maxDigit and f defined in full there)
+    are proved in Solution.lean, which imports Mathlib only, with no sorry and no native_decide.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "A097155.mirror_fixed_points"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "A097155.earls_A097155"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: "The author chose the problem and supplied the method (mirror clocks)."
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI-assisted: the Lean proof was written with Claude under the author's direction, checked by
+        lake build and leanprover/comparator (Lean kernel and nanoda).
+  notes: >-
+    AI-assisted with Claude plus manual work by the author. Exact model versions, cost and wall time
+    were not recorded.
+
+fidelity:
+  divergences: >-
+    reverse x is Nat.ofDigits 10 (Nat.digits 10 x).reverse, so leading zeros of the turned number
+    drop off as in the OEIS entry. maxDigit x is the largest element of Nat.digits 10 x, and 0 for
+    x = 0. f x = reverse x - maxDigit x uses natural subtraction (cut off at 0); since f x = x with
+    x > 0 forces reverse x = x + maxDigit x, the cut-off does not change the set of fixed points.
+    Both forms are stated and proved. Only the standard axioms propext, Classical.choice and
+    Quot.sound are used.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Machine-checked locally with leanprover/comparator (statement equality, permitted axioms, Lean
+    kernel and nanoda replay) on macOS without the landrun sandbox. No independent human review.
+
+alignment:
+  statements:
+    - source: "Fixed points of f(x) = reverse(x) - maxdigit(x), without subtraction"
+      lean: "A097155.mirror_fixed_points"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Plain language: the mirror of x equals x plus its largest digit exactly when x is 0 or 89.
+    - source: "Conjecture in OEIS A097155: 0 and 89 are the only fixed points of f"
+      lean: "A097155.earls_A097155"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        Plain language: reverse(x) - maxdigit(x) = x exactly when x is 0 or 89.
